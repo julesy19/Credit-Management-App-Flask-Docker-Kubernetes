@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Dashboard • Suivi Dépenses{% endblock %}
+
+{% block content %}
+
+<div class="header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Résumé de tes entrées/sorties (filtres optionnels).</p>
+  </div>
+
+  <form class="filters" method="get">
+    <div>
+      <label class="btn btn-primary">Début</label>
+      <input type="date" name="start" value="{{ start }}">
+    </div>
+    <div>
+      <label class="btn btn-primary">Fin</label>
+      <input type="date" name="end" value="{{ end }}">
+    </div>
+    <button class="btn" type="submit">Filtrer</button>
+    <a class="btn" href="{{ url_for('dashboard') }}">Reset</a>
+  </form>
+</div>
+
+<!-- KPI -->
+<div class="grid3">
+  <div class="card">
+    <div class="kpi-title" style="color:#22c55e;">Entrées</div>
+    <div class="kpi" style="color:#22c55e;">
+      {{ "%.2f"|format(income) }} $
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kpi-title" style="color:#ef4444;">Sorties</div>
+    <div class="kpi" style="color:#ef4444;">
+      {{ "%.2f"|format(expense) }} $
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kpi-title">Solde</div>
+    <div class="kpi"
+         style="color:{% if balance >= 0 %}#22c55e{% else %}#ef4444{% endif %};">
+      {{ "%.2f"|format(balance) }} $
+    </div>
+  </div>
+</div>
+
+<div class="grid2">
+
+  <!-- Dernières transactions -->
+  <div class="card">
+    <h3>Dernières transactions</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Montant</th>
+            <th>Catégorie</th>
+            <th>Carte</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for t in latest %}
+          <tr>
+            <td>{{ t.tdate }}</td>
+
+            <td>
+              {% if t.ttype == "IN" %}
+                <span class="pill in" style="background:#22c55e;color:white;padding:4px 8px;border-radius:12px;">
+                  ⬆ IN
+                </span>
+              {% else %}
+                <span class="pill out" style="background:#ef4444;color:white;padding:4px 8px;border-radius:12px;">
+                  ⬇ OUT
+                </span>
+              {% endif %}
+            </td>
+
+            <td style="font-weight:bold;
+                       color:{% if t.ttype=='IN' %}#22c55e{% else %}#ef4444{% endif %};">
+              {{ "%.2f"|format(t.amount) }} $
+            </td>
+
+            <td>{{ t.category }}</td>
+
+            <td>
+              {% if t.card == "DEBIT" %}
+                <span style="color:#3b82f6;">Débit</span>
+              {% elif t.card == "VISA" %}
+                <span style="color:#facc15;">Visa</span>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="muted">Aucune transaction.</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Dépenses par carte -->
+  <div class="card">
+    <h3>Dépenses par carte</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Carte</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+        {% for c, total in by_card %}
+          <tr>
+            <td>
+              {% if c=="DEBIT" %}
+                <span style="color:#3b82f6;">Débit</span>
+              {% elif c=="VISA" %}
+                <span style="color:#facc15;">Visa</span>
+              {% else %}
+                {{ c or "Sans carte" }}
+              {% endif %}
+            </td>
+
+            <td style="color:#ef4444; font-weight:bold;">
+              {{ "%.2f"|format(total) }} $
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="2" class="muted">Aucune dépense.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

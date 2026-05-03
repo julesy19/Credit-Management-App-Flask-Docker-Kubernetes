@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Transactions • Suivi Dépenses{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Transactions</h1>
+    <p class="text-muted mb-0">Liste complète avec filtres simples.</p>
+  </div>
+
+  <form class="row g-2 align-items-end" method="get">
+    <div class="col-12 col-sm-4">
+      <label class="form-label fw-semibold mb-1">Type</label>
+      <select class="form-select" name="type">
+        <option value="" {% if not ttype %}selected{% endif %}>Tous</option>
+        <option value="IN" {% if ttype=='IN' %}selected{% endif %}>IN (Entrée)</option>
+        <option value="OUT" {% if ttype=='OUT' %}selected{% endif %}>OUT (Sortie)</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-sm-4">
+      <label class="form-label fw-semibold mb-1">Carte</label>
+      <select class="form-select" name="card">
+        <option value="" {% if not card %}selected{% endif %}>Toutes</option>
+        {% for c in cards %}
+          <option value="{{ c }}" {% if card==c %}selected{% endif %}>
+            {{ "Débit" if c=="DEBIT" else ("Visa" if c=="VISA" else c) }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 col-sm-4 d-flex gap-2">
+      <button class="btn btn-primary w-100" type="submit">Filtrer</button>
+      <a class="btn btn-outline-secondary w-100" href="{{ url_for('transactions') }}">
+        Reset
+      </a>
+    </div>
+  </form>
+</div>
+
+
+
+<!-- TABLEAU -->
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Date</th>
+            <th>Type</th>
+            <th class="text-end">Montant</th>
+            <th>Catégorie</th>
+            <th>Carte</th>
+            <th>Note</th>
+            <th class="text-end pe-3">Action</th>
+          </tr>
+        </thead>
+
+
+           <tbody>
+{% for t in rows %}
+  <tr style="
+      {% if t.ttype == 'IN' %}
+        background: rgba(34,197,94,0.06);
+      {% else %}
+        background: rgba(239,68,68,0.06);
+      {% endif %}
+  ">
+
+    <!-- DATE -->
+    <td class="ps-3 text-nowrap">
+      {{ t.tdate }}
+    </td>
+
+    <!-- TYPE -->
+    <td>
+      {% if t.ttype == 'IN' %}
+        <span class="badge bg-success">
+          ⬆ Entrée
+        </span>
+      {% else %}
+        <span class="badge bg-danger">
+          ⬇ Sortie
+        </span>
+      {% endif %}
+    </td>
+
+    <!-- MONTANT -->
+    <td class="text-end fw-bold"
+        style="font-size:1.05rem;
+               color:{% if t.ttype=='IN' %}#16a34a{% else %}#dc2626{% endif %};">
+      {{ "%.2f"|format(t.amount) }} $
+    </td>
+
+    <!-- CATÉGORIE -->
+    <td>
+      <span class="badge bg-secondary bg-opacity-25 text-dark border">
+        {{ t.category }}
+      </span>
+    </td>
+
+    <!-- CARTE -->
+    <td>
+      {% set pay = (t.card or "").strip().upper() %}
+      {% if pay == "DEBIT" %}
+        <span class="fw-semibold" style="color:#3b82f6;">💳 Débit</span>
+      {% elif pay == "VISA" %}
+        <span class="fw-semibold" style="color:#f59e0b;">💳 Visa</span>
+      {% else %}
+        —
+      {% endif %}
+
+      {% if t.card_name %}
+        <span class="text-muted"> • {{ t.card_name }}</span>
+      {% endif %}
+    </td>
+
+    <!-- NOTE -->
+    <td class="text-muted">
+      {{ t.note or "" }}
+    </td>
+
+    <!-- SUPPRIMER -->
+    <td class="text-end pe-3">
+      <form method="post"
+            action="{{ url_for('delete', tx_id=t.id) }}"
+            onsubmit="return confirm('Supprimer cette transaction ?')"
+            class="d-inline">
+
+        <button class="btn btn-sm btn-danger">
+          🗑 Supprimer
+        </button>
+
+      </form>
+    </td>
+
+  </tr>
+{% else %}
+  <tr>
+    <td colspan="7" class="text-muted text-center py-4">
+      Aucune transaction.
+    </td>
+  </tr>
+{% endfor %}
+</tbody>
+
+
+
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

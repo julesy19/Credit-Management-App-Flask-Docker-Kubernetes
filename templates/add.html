@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Ajouter • Suivi Dépenses{% endblock %}
+
+{% block content %}
+<div class="header">
+  <div>
+    <h1>Ajouter une transaction</h1>
+    
+     <small class="muted">OUT: obligatoire • IN: optionnel.</small>
+
+  </div>
+</div>
+
+<div class="card">
+  <form class="form" method="post">
+    <div class="grid2">
+
+      <div>
+        <label>Date</label>
+        <input type="date" name="tdate" required>
+      </div>
+
+      <div>
+        <label>Type</label>
+        <select name="ttype" required>
+          <option value="IN" selected>IN (Revenu)</option>
+          <option value="OUT">OUT (Dépense)</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Montant</label>
+        <input type="number" step="0.01" name="amount" placeholder="ex: 23.50" required>
+      </div>
+
+      <div>
+        <label>Catégorie</label>
+        <input type="text" name="category" placeholder="ex: Restaurant, Essence, Salaire..." required>
+      </div>
+
+      <div>
+        <label>Moyen de paiement (si OUT)</label>
+        <select name="card">
+          <option value="">— Choisir —</option>
+          <option value="VISA" selected>VISA</option>
+          <option value="DEBIT">DÉBIT</option>
+        </select>
+        <small class="muted">Obligatoire pour une dépense (OUT).</small>
+      </div>
+
+      <div>
+        <label>Nom de la carte (si OUT)</label>
+        <input type="text" name="card_name" placeholder="ex: Visa RBC / Débit Desjardins">
+        <small class="muted">Obligatoire si OUT (ex: “Visa RBC”).</small>
+      </div>
+
+      <div>
+        <label>Note</label>
+        <input type="text" name="note" placeholder="ex: Dépense du midi">
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit">Enregistrer</button>
+      <a class="btn ghost" href="{{ url_for('transactions') }}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
